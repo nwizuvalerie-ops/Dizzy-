@@ -1,0 +1,1844 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#493426" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Crochet Manager" />
+  <title>The Crochet Manager — Private Creative Studio</title>
+
+  <link rel="manifest" id="pwa-manifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7F3ED',
+            champagne: '#E9DFD1',
+            taupe: '#B8A99A',
+            chocolate: '#493426',
+            'chocolate-light': '#634937',
+            sage: '#89927E',
+            'sage-light': '#E7EBE2',
+            warmwhite: '#FFFDF9',
+            gold: '#B69A6A',
+            'gold-light': '#F4EFE6'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            studio: '0 4px 20px -2px rgba(73, 52, 38, 0.06), 0 2px 6px -1px rgba(73, 52, 38, 0.04)',
+            'studio-lg': '0 12px 32px -4px rgba(73, 52, 38, 0.10), 0 4px 12px -2px rgba(73, 52, 38, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-ivory: #F7F3ED;
+      --surface-warmwhite: #FFFDF9;
+      --surface-champagne: #E9DFD1;
+      --border-taupe: rgba(184, 169, 154, 0.45);
+      --text-chocolate: #493426;
+      --accent-sage: #89927E;
+      --accent-gold: #B69A6A;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background-color: var(--bg-ivory);
+      color: var(--text-chocolate);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .studio-card {
+      background: var(--surface-warmwhite);
+      border: 1px solid var(--border-taupe);
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px -2px rgba(73, 52, 38, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .studio-card:hover { border-color: rgba(182, 154, 106, 0.55); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(184, 169, 154, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(73, 52, 38, 0.4); }
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E9DFD1;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #493426;
+      border: 2px solid #FFFDF9;
+      box-shadow: 0 2px 6px rgba(73, 52, 38, 0.25);
+      cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Embedded PWA Manifest + Service Worker for Android Home Screen Install -->
+  <script>
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#493426"/><circle cx="96" cy="96" r="56" fill="none" stroke="#E9DFD1" stroke-width="6"/><path d="M70 112 C78 72, 114 72, 122 112" fill="none" stroke="#B69A6A" stroke-width="6" stroke-linecap="round"/><text x="96" y="106" text-anchor="middle" fill="#FFFDF9" font-family="Georgia,serif" font-size="38">C</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      const manifest = {
+        name: 'The Crochet Manager',
+        short_name: 'Crochet Studio',
+        description: 'Private luxury personal assistant for Amy’s crochet content creation, YouTube, projects & business.',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#F7F3ED',
+        theme_color: '#493426',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestEl = document.getElementById('pwa-manifest');
+      if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => self.clients.claim());
+          self.addEventListener('fetch', e => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* ---------------- Minimalist Line Icons ---------------- */
+    const Icon = ({ name, className = 'w-5 h-5', strokeWidth = 1.65 }) => {
+      const paths = {
+        dashboard: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
+        sparkles: <><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 3v4M17 5h4"/></>,
+        video: <><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4V8z"/></>,
+        book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+        folder: <><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></>,
+        clapper: <><path d="M20.2 6L3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/></>,
+        briefcase: <><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></>,
+        chart: <><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></>,
+        palette: <><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></>,
+        settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+        plus: <><path d="M12 5v14M5 12h14"/></>,
+        check: <><polyline points="20 6 9 17 4 12"/></>,
+        x: <><path d="M18 6L6 18M6 6l12 12"/></>,
+        menu: <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>,
+        send: <><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+        trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></>,
+        edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
+        lock: <><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>,
+        download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+        copy: <><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></>,
+        smartphone: <><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></>,
+        chevronDown: <><polyline points="6 9 12 15 18 9"/></>,
+        chevronUp: <><polyline points="18 15 12 9 6 15"/></>,
+        key: <><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {paths[name] || paths.dashboard}
+        </svg>
+      );
+    };
+
+    const STORAGE_KEY = 'the_crochet_manager_v3_amy';
+    const API_KEY_STORAGE = 'the_crochet_manager_gemini_key';
+
+    /* ---------------- 16-Item Diary Curriculum (Starter Content — Editable) ---------------- */
+    const DIARY_CURRICULUM = [
+      {
+        id: 'cur1', week: 1, itemType: 'lesson', title: 'Introduction to Crocheting & Terminologies',
+        category: 'Foundations', difficulty: 'Beginner',
+        bestMethod: 'Compare US vs. UK terms side-by-side first so international patterns do not cause mistakes.',
+        steps: [
+          'Pick one smooth worsted or DK yarn in a light colour so stitches are easy to see.',
+          'Learn stitch anatomy: front loop, back loop, and the top V.',
+          'Compare key US vs UK terms: US SC = UK DC, US HDC = UK HTR, US DC = UK TR.',
+          'Note yarn over (yo) and gauge before starting any wearable.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur2', week: 2, itemType: 'tool', title: 'Slip Knots & Hooks/Tools (3.00 mm – 5.00 mm)',
+        category: 'Foundations', difficulty: 'Beginner',
+        bestMethod: 'Tie a sliding slip knot around two fingers so it adjusts without locking, and match hooks to yarn weight.',
+        steps: [
+          'Wrap yarn around two fingers to form a loop, pull the working strand through, and tighten gently.',
+          'Use 3.00–4.00 mm for lighter/cotton-blend wearables and 4.50–5.00 mm for easier beginner tension.',
+          'Keep stitch markers, a yarn needle, and scissors in your kit.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur3', week: 3, itemType: 'lesson', title: 'Foundation Chains',
+        category: 'Foundations', difficulty: 'Beginner',
+        bestMethod: 'Make a looser chain (or size up 0.5 mm for the chain only) so the bottom edge does not curl tightly.',
+        steps: [
+          'Yarn over and pull through the slip knot loop.',
+          'Repeat evenly to the required count.',
+          'Count only the V-shapes—never count the slip knot.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur4', week: 4, itemType: 'stitch', title: 'Single Crochet (SC)',
+        category: 'Stitches', difficulty: 'Beginner',
+        bestMethod: 'Practice flat swatches of 20 stitches by 10 rows and count row ends to prevent accidental narrowing.',
+        steps: [
+          'Insert the hook into the 2nd chain from the hook.',
+          'Yarn over and pull up a loop (2 loops on hook).',
+          'Yarn over and pull through both loops.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur5', week: 5, itemType: 'stitch', title: 'Half Double Crochet (HDC)',
+        category: 'Stitches', difficulty: 'Beginner',
+        bestMethod: 'Use HDC as a bridge stitch—taller than SC and less gappy than DC, ideal for hats and rib textures.',
+        steps: [
+          'Yarn over, insert into the stitch, and pull up a loop (3 loops on hook).',
+          'Yarn over and pull through all 3 loops at once.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur6', week: 6, itemType: 'stitch', title: 'Double Crochet (DC)',
+        category: 'Stitches', difficulty: 'Beginner',
+        bestMethod: 'Keep tension relaxed on yarn-over pulls so fabric drapes instead of feeling stiff.',
+        steps: [
+          'Yarn over and insert into the stitch.',
+          'Yarn over and pull up a loop (3 loops on hook).',
+          'Yarn over and pull through 2 loops, then yarn over and pull through the remaining 2 loops.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur7', week: 7, itemType: 'tutorial', title: 'Beanie',
+        category: 'Wearables', difficulty: 'Beginner',
+        bestMethod: 'Worked-flat ribbed rectangle joined into a tube and gathered at the top (avoids early crown increase math).',
+        steps: [
+          'Measure head circumference and crown height.',
+          'Crochet BLO (back-loop-only) SC ribbing with slight negative ease.',
+          'Join short edges into a tube.',
+          'Weave a running stitch through the top edge, cinch tight, and secure the tail.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur8', week: 8, itemType: 'tutorial', title: 'Ruffle Hat',
+        category: 'Wearables', difficulty: 'Beginner-Intermediate',
+        bestMethod: 'Build a snug crown/band first, then add ruffles with controlled HDC/DC increases on the brim.',
+        steps: [
+          'Crochet the crown to your target depth.',
+          'Work 1 even anchor round.',
+          'Increase evenly across 2–3 brim rounds (2–3 stitches per stitch) for wave depth.',
+          'Steam/block gently.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur9', week: 9, itemType: 'tutorial', title: 'Shrug / Bolero',
+        category: 'Wearables', difficulty: 'Beginner-Intermediate',
+        bestMethod: 'Rectangle-seamed shrug using airy DC or HDC mesh for forgiving sizing.',
+        steps: [
+          'Measure wingspan and upper-arm circumference.',
+          'Work a flat rectangle matching the span.',
+          'Fold lengthwise and seam outer edges up to armhole markers.',
+          'Add optional cuff ribbing.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur10', week: 10, itemType: 'tutorial', title: 'Crochet Shorts',
+        category: 'Wearables', difficulty: 'Intermediate',
+        bestMethod: 'Two leg tubes joined at the crotch and finished with an elastic or drawstring waistband.',
+        steps: [
+          'Measure hip, thigh, and rise.',
+          'Crochet two leg tubes to the desired inseam length.',
+          'Join across the crotch seam with slip stitch or SC.',
+          'Work hip rounds with gentle waist taper and finish the waistband.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur11', week: 11, itemType: 'tutorial', title: 'Crochet Skirts (Different Designs)',
+        category: 'Wearables', difficulty: 'Intermediate',
+        bestMethod: 'Start with a waistband-first A-line so you can try it on as you go, then test panel or granny variations.',
+        steps: [
+          'Measure waist, hip, and desired length.',
+          'Make a ribbed waistband.',
+          'Join and increase gradually over hip rounds in your chosen stitch (DC, shell, or motif).',
+          'Hem evenly.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur12', week: 12, itemType: 'tutorial', title: 'Crochet Sweater',
+        category: 'Wearables', difficulty: 'Intermediate',
+        bestMethod: 'Drop-shoulder panels compared against a favourite shirt in your wardrobe for easier fit checks.',
+        steps: [
+          'Swatch for gauge before starting.',
+          'Crochet back and front panels to length.',
+          'Seam shoulders, attach sleeves, and seam sides/underarms.',
+          'Add collar and cuff ribbing.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur13', week: 13, itemType: 'stitch', title: 'Larkfoot Stitch',
+        category: 'Stitches', difficulty: 'Intermediate',
+        bestMethod: 'Alternate SC rows with staggered long double crochets worked two rows below.',
+        steps: [
+          'Work a foundation multiple plus base SC rows.',
+          'Alternate SC with long DCs placed two rows down.',
+          'Offset placement on the next repeat row so the V-feet interlock.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur14', week: 14, itemType: 'pattern_note', title: 'Granny Squares',
+        category: 'Motifs', difficulty: 'Beginner',
+        bestMethod: 'Classic 3-DC cluster corner-turn square, turning every round to reduce spiral twist.',
+        steps: [
+          'Start with a magic ring or ch-4 loop.',
+          'Round 1: 4 clusters of 3 DC separated by ch-2 corners.',
+          'Round 2+: clusters in side spaces and (3 DC, ch-2, 3 DC) in corners.',
+          'Weave ends neatly before blocking.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur15', week: 15, itemType: 'tutorial', title: 'Granny Square Trouser',
+        category: 'Wearables', difficulty: 'Intermediate',
+        bestMethod: 'Join matched columns of squares (or alternating filler panels) with a structured waistband and gusset.',
+        steps: [
+          'Block all squares to identical size first.',
+          'Join-as-you-go or whip-stitch into front and back leg panels.',
+          'Seam inner and outer legs.',
+          'Attach a waistband with an elastic channel.'
+        ],
+        link: '', done: false, isStarter: true
+      },
+      {
+        id: 'cur16', week: 16, itemType: 'tutorial', title: 'Kimono & Crochet Shirt',
+        category: 'Wearables', difficulty: 'Intermediate',
+        bestMethod: 'Wide lacy/openwork panels with open sleeves for kimonos; breathable cotton/bamboo-blend mesh or granny panels for shirts.',
+        steps: [
+          'Block panels for soft drape.',
+          'Seam shoulders and sides (leaving wide openings for kimono sleeves).',
+          'Finish neckline and sleeve edges evenly.'
+        ],
+        link: '', done: false, isStarter: true
+      }
+    ];
+
+    const build16WeekContentPlan = () => {
+      const contentTypes = ['Tutorial', 'Learning Journey', 'Behind-the-Scenes', 'Fashion/Wearable', 'Business'];
+      return DIARY_CURRICULUM.map((item, idx) => ({
+        id: 'plan-' + Date.now() + '-' + idx,
+        title: `Week ${item.week}: ${item.title} (Honest Beginner Diary)`,
+        category: contentTypes[idx % contentTypes.length],
+        format: idx % 3 === 2 ? 'Short' : 'Long-form',
+        status: 'Idea',
+        filmDate: '',
+        pubDate: '',
+        description: `Documenting Amy's honest learning journey with ${item.title.toLowerCase()} for Nigerian and international beginners. Best method: ${item.bestMethod}`,
+        script: item.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+        notes: 'Queued from 16-Week Diary Plan. Position honestly as a developing crocheter.',
+        isSample: false
+      }));
+    };
+
+    const INITIAL_STATE = {
+      profile: {
+        name: 'Amy',
+        channelName: 'The Crochet Studio',
+        currency: '₦',
+        exchangeRate: 1600,
+        monthlyVideoGoal: 4,
+        monthlyProjectGoal: 2
+      },
+      priorities: [
+        { id: 't1', text: 'Film A-roll intro for Week 2: Slip Knots & Hooks (3.00–5.00 mm)', done: true, due: '2026-12-20', isSample: true },
+        { id: 't2', text: 'Block 4 granny squares for the shrug project', done: false, due: '2026-12-21', isSample: true },
+        { id: 't3', text: 'Generate & review 16-Week Diary Plan in Approval Centre', done: false, due: '2026-12-21', isSample: true }
+      ],
+      projects: [
+        {
+          id: 'p1', name: 'Warm Ivory Granny Square Shrug', category: 'Wearable Fashion', status: 'In Progress',
+          patternInfo: 'Rectangle-seamed shrug with airy DC squares', yarnType: 'Acrylic DK',
+          yarnColour: 'Warm Ivory & Champagne', hookSize: '4.5mm', materials: 'Stitch markers, yarn needle',
+          measurements: 'Size M (Width 54cm)', estimatedCost: 12000, actualCost: 10500,
+          startDate: '2026-12-02', targetDate: '2026-12-28', progress: 65,
+          notes: 'Keep tension consistent across rounds 3–4 so edges lie flat.', isSample: true
+        },
+        {
+          id: 'p2', name: 'Textured Ruffle Bucket Hat', category: 'Accessory', status: 'Finishing',
+          patternInfo: 'Snug crown + 2-round HDC ruffle increases', yarnType: 'Milk Cotton',
+          yarnColour: 'Muted Sage', hookSize: '4.0mm', materials: 'Yarn needle, scissors',
+          measurements: 'Head circ. 56cm', estimatedCost: 7500, actualCost: 6800,
+          startDate: '2026-11-26', targetDate: '2026-12-22', progress: 88,
+          notes: 'Weave in final tails before filming.', isSample: true
+        }
+      ],
+      contents: [
+        {
+          id: 'c1', title: 'Slip Knots & Hooks (3.00–5.00 mm) for Complete Beginners',
+          category: 'Tutorial', format: 'Long-form', status: 'Ready to Film',
+          filmDate: '2026-12-22', pubDate: '2026-12-26',
+          description: 'Calm close-up guide teaching Nigerian and international beginners how to tie a sliding slip knot and pick the right hook.',
+          script: 'HOOK: Learning to crochet doesn’t have to feel overwhelming.\n\n1. Wrap yarn around two fingers.\n2. Compare 3.00 mm vs 5.00 mm hook feel.',
+          notes: 'Honest beginner framing—show tension mistakes openly.', isSample: true
+        }
+      ],
+      approvals: [
+        {
+          id: 'a1', type: 'Scheduling', title: 'Publish "Slip Knots & Hooks" on Dec 26',
+          rationale: 'Post-holiday weekend gives beginners quiet time to watch and practice.',
+          status: 'Pending', createdAt: '2026-12-19', isSample: true
+        }
+      ],
+      memories: [
+        { id: 'm1', category: 'Identity', text: 'Owner is Amy, based in Nigeria, targeting both Nigerian and international crochet beginners.', isSample: true },
+        { id: 'm2', category: 'Positioning', text: 'Documenting her honest learning journey — NEVER position Amy as an advanced expert prematurely.', isSample: true },
+        { id: 'm3', category: 'Brand Tone', text: 'Luxury, calm, warm, feminine, minimalist studio aesthetic.', isSample: true }
+      ],
+      chatHistory: [
+        { id: 'msg1', role: 'ai', text: 'Hi Amy — welcome to your studio. Add your Gemini API key in Settings whenever you’re ready for live AI chat, or explore your 16-week diary curriculum in Crochet Academy.' }
+      ],
+      weeklyReports: [],
+      academy: DIARY_CURRICULUM,
+      products: [
+        { id: 'bp1', name: 'Custom Ruffle Hat', category: 'Wearable', cost: 9200, price: 15500, notes: 'Milk cotton, 4.0mm hook', isSample: true }
+      ],
+      inventory: [
+        { id: 'i1', name: 'Milk Cotton DK', colour: 'Warm Ivory', qty: 6, unitCost: 2200, minStock: 2, supplier: 'Lagos Yarn Hub', isSample: true },
+        { id: 'i2', name: 'Milk Cotton DK', colour: 'Muted Sage', qty: 1, unitCost: 2200, minStock: 2, supplier: 'Lagos Yarn Hub', isSample: true }
+      ],
+      suppliers: [
+        { id: 's1', name: 'Lagos Yarn Hub (Sample)', contact: 'Local Market / WhatsApp', location: 'Lagos', supplies: 'Milk Cotton & Acrylic DK', isSample: true }
+      ],
+      customers: [
+        { id: 'cu1', name: 'Amaka O. (Sample)', contact: 'Instagram DM', notes: 'Prefers warm neutral tones', isSample: true }
+      ],
+      orders: [
+        { id: 'o1', item: 'Custom Ruffle Bucket Hat', customer: 'Amaka O. (Sample)', amount: 15500, status: 'In Progress', date: '2026-12-18', isSample: true }
+      ],
+      transactions: [
+        { id: 'tx1', type: 'sale', desc: 'Deposit — Ruffle Hat (Sample)', amount: 8000, date: '2026-12-18', isSample: true },
+        { id: 'tx2', type: 'expense', desc: 'Milk Cotton Restock (Sample)', amount: 4400, date: '2026-12-15', isSample: true }
+      ],
+      analytics: {
+        subscribers: 142, views: 2840, watchHours: 64.5, engagement: 6.8,
+        longFormViews: 1920, shortsViews: 920, monthlySubGoal: 250, monthlyViewGoal: 5000,
+        monthlyHistory: [
+          { month: 'Sep', views: 410 }, { month: 'Oct', views: 920 },
+          { month: 'Nov', views: 1680 }, { month: 'Dec', views: 2840 }
+        ],
+        lastUpdated: '2026-12-19', isSample: true
+      },
+      brandAssets: [
+        { id: 'b1', folder: 'Intro & Outro', title: 'Calm Studio Intro Script', text: '“Welcome back to the studio. Pour a cup of tea, grab your hook, and let’s make something slow and intentional today.”', isSample: true },
+        { id: 'b2', folder: 'Guidelines', title: 'Photography & Lighting Rule', text: 'Indirect morning window light on warm ivory linen. Avoid harsh cool LED glare.', isSample: true },
+        { id: 'b3', folder: 'Thumbnails', title: 'Thumbnail Composition', text: 'Close-up hands + serif warm ivory title + minimal clutter.', isSample: true }
+      ]
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { id: 'ai', label: 'AI Manager', icon: 'sparkles' },
+      { id: 'content', label: 'Content Studio', icon: 'video' },
+      { id: 'academy', label: 'Crochet Academy', icon: 'book' },
+      { id: 'projects', label: 'Project Manager', icon: 'folder' },
+      { id: 'production', label: 'Production Studio', icon: 'clapper' },
+      { id: 'business', label: 'Business Centre', icon: 'briefcase' },
+      { id: 'analytics', label: 'Analytics', icon: 'chart' },
+      { id: 'brand', label: 'Brand Library', icon: 'palette' },
+      { id: 'settings', label: 'Settings & PWA', icon: 'settings' }
+    ];
+
+    const STATUS_COLORS = {
+      'Idea': 'bg-[#F0EAE1] text-[#634937] border-[#D8CBB8]',
+      'Planning': 'bg-[#F4EFE6] text-[#8B6F43] border-[#E0D2B8]',
+      'Ready to Film': 'bg-[#E7EBE2] text-[#56614B] border-[#C9D2BE]',
+      'Filming': 'bg-[#EBE3D8] text-[#493426] border-[#CBBBA7]',
+      'Editing': 'bg-[#F2EAE0] text-[#7D5B3E] border-[#DCCAB5]',
+      'Ready to Publish': 'bg-[#E4E9DF] text-[#44523A] border-[#BBC7B0]',
+      'Published': 'bg-[#493426] text-[#FFFDF9] border-[#493426]',
+      'In Progress': 'bg-[#F4EFE6] text-[#8B6F43] border-[#E0D2B8]',
+      'Finishing': 'bg-[#E7EBE2] text-[#56614B] border-[#C9D2BE]',
+      'Completed': 'bg-[#493426] text-[#FFFDF9] border-[#493426]',
+      'Archived': 'bg-[#EAE6E1] text-[#7A7168] border-[#D2CCC4]',
+      'Pending': 'bg-[#F4EFE6] text-[#8B6F43] border-[#E0D2B8]',
+      'Approved': 'bg-[#E7EBE2] text-[#56614B] border-[#C9D2BE]',
+      'Rejected': 'bg-[#F3E5E3] text-[#7E433D] border-[#DFC0BC]'
+    };
+
+    const SampleBadge = ({ label = 'Sample' }) => (
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium tracking-wide bg-champagne/60 text-chocolate/75 border border-taupe/40">
+        {label}
+      </span>
+    );
+
+    const Modal = ({ open, onClose, title, children, maxWidth = 'max-w-lg' }) => {
+      if (!open) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-chocolate/35 backdrop-blur-[2px]" onClick={onClose}>
+          <div className={`w-full ${maxWidth} bg-warmwhite border border-taupe/50 rounded-t-3xl sm:rounded-2xl shadow-studio-lg max-h-[90vh] flex flex-col animate-fade-in`} onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-taupe/30">
+              <h3 className="font-serif text-xl text-chocolate">{title}</h3>
+              <button onClick={onClose} className="p-2 rounded-full hover:bg-champagne/60 text-chocolate/70 transition"><Icon name="x" className="w-5 h-5" /></button>
+            </div>
+            <div className="p-6 overflow-y-auto flex-1">{children}</div>
+          </div>
+        </div>
+      );
+    };
+
+    /* ---------------- Live Gemini API Call (User Key from Settings) ---------------- */
+    async function callLiveGemini(userMessage, chatHistory, state, apiKey) {
+      if (!apiKey || !apiKey.trim()) {
+        throw new Error('No Gemini API key saved. Open Settings & PWA to paste your free Gemini API key.');
+      }
+
+      const memoryContext = state.memories.map(m => `- [${m.category}] ${m.text}`).join('\n');
+      const projectSummary = state.projects.filter(p => p.status !== 'Archived').map(p => `${p.name} (${p.status}, ${p.progress}%, est ₦${p.estimatedCost})`).join('; ');
+      const videoSummary = state.contents.map(c => `${c.title} [${c.format}, ${c.status}, pub:${c.pubDate || 'TBD'}]`).join('; ');
+      const inventorySummary = state.inventory.map(i => `${i.name} (${i.colour}): ${i.qty} left`).join('; ');
+      const taskSummary = state.priorities.map(t => `[${t.done ? 'DONE' : 'TODO'}] ${t.text}`).join('; ');
+      const pendingApprovals = state.approvals.filter(a => a.status === 'Pending');
+
+      const systemPrompt = `You are The Crochet Manager — a private, strategic, honest, warm, firm, detail-oriented personal AI assistant for Amy.
+CONVERSATION RULES:
+- Respond naturally to what Amy actually says. If she says "hi" or "hello", greet her warmly and naturally like a real assistant — DO NOT dump a robotic work-plan prompt unless she asks for one.
+- Amy is a developing crocheter targeting both Nigerian and international audiences. NEVER prematurely call her an expert; honour her honest beginner learning journey.
+- Be supportive yet firm and accountable when she asks for plans, critiques, or weekly reviews.
+- Never execute publishes, spend, customer messages, or deletions; tell her proposals belong in the Approval Centre first.
+
+LIVE STUDIO CONTEXT (use only when relevant):
+- Active Projects: ${projectSummary || 'None'}
+- Content Pipeline (${state.contents.length} items): ${videoSummary || 'None'}
+- Today's Priorities: ${taskSummary || 'None'}
+- Pending Approvals (${pendingApprovals.length}): ${pendingApprovals.map(a => a.title).join('; ') || 'None'}
+- Yarn Inventory: ${inventorySummary || 'None'}
+- Saved Memory Facts:
+${memoryContext || 'None'}`;
+
+      const contents = [
+        ...chatHistory.slice(-12).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        })),
+        { role: 'user', parts: [{ text: userMessage }] }
+      ];
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents,
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        throw new Error(`HTTP ${response.status}${errText ? ': ' + errText.slice(0, 140) : ''}`);
+      }
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Gemini returned an empty response.');
+      return text;
+    }
+
+    function App() {
+      const [state, setState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return INITIAL_STATE;
+      });
+      const [apiKey, setApiKey] = useState(() => localStorage.getItem(API_KEY_STORAGE) || '');
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const [aiSubTab, setAiSubTab] = useState('chat');
+      const [contentSubTab, setContentSubTab] = useState('ideas');
+      const [academyFilter, setAcademyFilter] = useState('all');
+      const [expandedAcademy, setExpandedAcademy] = useState({ cur7: true });
+      const [businessSubTab, setBusinessSubTab] = useState('pricing');
+
+      const [projectModal, setProjectModal] = useState({ open: false, item: null });
+      const [contentModal, setContentModal] = useState({ open: false, item: null });
+      const [academyModal, setAcademyModal] = useState({ open: false, item: null });
+      const [analyticsModal, setAnalyticsModal] = useState(false);
+
+      const [chatInput, setChatInput] = useState('');
+      const [chatLoading, setChatLoading] = useState(false);
+      const [chatError, setChatError] = useState('');
+      const [reportLoading, setReportLoading] = useState(false);
+      const chatEndRef = useRef(null);
+
+      const [selectedProdId, setSelectedProdId] = useState(state.contents[0]?.id || null);
+      const [prodSheets, setProdSheets] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY + '_prod');
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return {};
+      });
+
+      const [calc, setCalc] = useState({ materials: 3500, hours: 4, hourlyRate: 1000, packaging: 500, overhead: 1000, margin: 40 });
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }, [state]);
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY + '_prod', JSON.stringify(prodSheets)); } catch (e) {}
+      }, [prodSheets]);
+
+      useEffect(() => {
+        try { localStorage.setItem(API_KEY_STORAGE, apiKey); } catch (e) {}
+      }, [apiKey]);
+
+      useEffect(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, [state.chatHistory, aiSubTab, chatLoading]);
+
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2800);
+      };
+
+      const pendingApprovals = useMemo(() => state.approvals.filter(a => a.status === 'Pending'), [state.approvals]);
+      const activeProjects = useMemo(() => state.projects.filter(p => p.status !== 'Archived'), [state.projects]);
+      const avgProjectProgress = useMemo(() => {
+        if (!activeProjects.length) return 0;
+        return Math.round(activeProjects.reduce((sum, p) => sum + (Number(p.progress) || 0), 0) / activeProjects.length);
+      }, [activeProjects]);
+
+      const formattedDate = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const fmtMoney = (val) => {
+        const sym = state.profile.currency || '₦';
+        const num = Number(val) || 0;
+        if (sym === '$') return `$${(num / (state.profile.exchangeRate || 1600)).toFixed(2)}`;
+        return `₦${Math.round(num).toLocaleString()}`;
+      };
+
+      /* ---------------- AI Handlers ---------------- */
+      const handleSendChat = async (e) => {
+        e?.preventDefault();
+        if (!chatInput.trim() || chatLoading) return;
+        const userText = chatInput.trim();
+        setChatInput('');
+        setChatError('');
+        const prevHistory = state.chatHistory;
+        setState(prev => ({ ...prev, chatHistory: [...prev.chatHistory, { id: 'u' + Date.now(), role: 'user', text: userText }] }));
+        setChatLoading(true);
+        try {
+          const reply = await callLiveGemini(userText, prevHistory, state, apiKey);
+          setState(prev => ({ ...prev, chatHistory: [...prev.chatHistory, { id: 'a' + Date.now(), role: 'ai', text: reply }] }));
+        } catch (err) {
+          setChatError(err.message);
+        } finally {
+          setChatLoading(false);
+        }
+      };
+
+      const propose16WeekPlan = () => {
+        const exists = state.approvals.some(a => a.actionType === 'add_16_week_plan' && a.status === 'Pending');
+        if (exists) { setAiSubTab('approvals'); notify('16-Week Diary Plan is already waiting in Approvals'); return; }
+        setState(prev => ({
+          ...prev,
+          approvals: [{
+            id: 'app-plan-' + Date.now(),
+            type: 'Content Plan',
+            actionType: 'add_16_week_plan',
+            title: 'Add 16-Week Beginners Crochet Course Plan to Content Studio',
+            rationale: 'Queues all 16 items from your 2026/2027 diary (Introduction through Kimono & Shirt), mixing tutorials, wearables, BTS, business, and honest learning diary framing. Nothing is added until you approve.',
+            status: 'Pending',
+            createdAt: new Date().toISOString().slice(0, 10),
+            isSample: false
+          }, ...prev.approvals]
+        }));
+        setAiSubTab('approvals');
+        notify('16-Week Diary Plan queued in Approval Centre');
+      };
+
+      const handleApprove = (a) => {
+        if (a.actionType === 'add_16_week_plan') {
+          const newItems = build16WeekContentPlan();
+          setState(prev => ({
+            ...prev,
+            contents: [...newItems, ...prev.contents],
+            approvals: prev.approvals.map(x => x.id === a.id ? { ...x, status: 'Approved' } : x)
+          }));
+          notify('Approved! 16 videos added to Content Studio');
+          return;
+        }
+        setState(prev => ({ ...prev, approvals: prev.approvals.map(x => x.id === a.id ? { ...x, status: 'Approved' } : x) }));
+        notify('Action approved');
+      };
+
+      const generateWeeklyReport = async () => {
+        if (reportLoading) return;
+        setReportLoading(true);
+        setChatError('');
+        try {
+          const prompt = 'Write a concise, honest, supportive-but-firm Weekly Manager Report for Amy based on her live studio data: 1) Wins, 2) Overdue/bottlenecks, and 3) Top 3 priorities for next week.';
+          const reportText = await callLiveGemini(prompt, [], state, apiKey);
+          setState(prev => ({
+            ...prev,
+            weeklyReports: [{ id: 'wr-' + Date.now(), date: new Date().toISOString().slice(0, 10), text: reportText }, ...prev.weeklyReports]
+          }));
+          notify('Weekly report generated');
+        } catch (err) {
+          setChatError(err.message);
+        } finally {
+          setReportLoading(false);
+        }
+      };
+
+      const draftScriptWithAI = async (contentItem) => {
+        setActiveTab('ai');
+        setAiSubTab('chat');
+        const prompt = `Draft a warm, beginner-friendly YouTube script outline, 3 title ideas, and a thumbnail concept for: "${contentItem.title}" (${contentItem.format}, ${contentItem.category}). Remember Amy is still learning, not an expert.`;
+        setState(prev => ({ ...prev, chatHistory: [...prev.chatHistory, { id: 'u' + Date.now(), role: 'user', text: prompt }] }));
+        setChatLoading(true);
+        setChatError('');
+        try {
+          const reply = await callLiveGemini(prompt, state.chatHistory, state, apiKey);
+          setState(prev => ({ ...prev, chatHistory: [...prev.chatHistory, { id: 'a' + Date.now(), role: 'ai', text: reply }] }));
+        } catch (err) {
+          setChatError(err.message);
+        } finally {
+          setChatLoading(false);
+        }
+      };
+
+      /* ---------------- Backup / Restore ---------------- */
+      const exportBackup = () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state, prodSheets }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `the-crochet-manager-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        notify('JSON backup downloaded');
+      };
+
+      const importBackup = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.profile && parsed.projects) {
+              setState(parsed);
+              if (parsed.prodSheets) setProdSheets(parsed.prodSheets);
+              notify('Backup restored');
+            } else notify('Invalid backup file');
+          } catch { notify('Could not read JSON file'); }
+        };
+        reader.readAsText(file);
+      };
+
+      /* ---------------- 1. DASHBOARD ---------------- */
+      const renderDashboard = () => {
+        const completedTasks = state.priorities.filter(t => t.done).length;
+        const taskPct = state.priorities.length ? Math.round((completedTasks / state.priorities.length) * 100) : 0;
+        const publishedCount = state.contents.filter(c => c.status === 'Published').length;
+        const completedProjects = state.projects.filter(p => p.status === 'Completed').length;
+        const academyDone = state.academy.filter(a => a.done).length;
+
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <div className="studio-card p-6 sm:p-8 bg-gradient-to-br from-warmwhite via-warmwhite to-champagne/40">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-1">{formattedDate}</p>
+                  <h2 className="font-serif text-3xl sm:text-4xl text-chocolate font-medium leading-tight">
+                    Welcome back, {state.profile.name}
+                  </h2>
+                  <p className="text-sm text-chocolate/70 mt-2 max-w-xl">
+                    Your private creative studio — {academyDone}/{state.academy.length} academy lessons completed, {activeProjects.length} active projects.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => setProjectModal({ open: true, item: null })} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium flex items-center gap-1.5">
+                    <Icon name="plus" className="w-4 h-4" /> New Project
+                  </button>
+                  <button onClick={() => setActiveTab('academy')} className="px-4 py-2.5 rounded-xl bg-champagne/80 text-chocolate text-xs font-medium flex items-center gap-1.5 border border-taupe/40">
+                    <Icon name="book" className="w-4 h-4" /> 16-Week Course
+                  </button>
+                  <button onClick={() => { setActiveTab('ai'); setAiSubTab('chat'); }} className="px-4 py-2.5 rounded-xl bg-warmwhite text-chocolate text-xs font-medium flex items-center gap-1.5 border border-gold/50">
+                    <Icon name="sparkles" className="w-4 h-4 text-gold" /> AI Manager
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="studio-card p-5 cursor-pointer" onClick={() => setActiveTab('projects')}>
+                <p className="text-[11px] uppercase tracking-wider text-chocolate/55 font-medium">Active Projects</p>
+                <div className="flex items-baseline justify-between mt-2">
+                  <span className="font-serif text-3xl">{activeProjects.length}</span>
+                  <span className="text-xs font-medium text-sage">{avgProjectProgress}% avg</span>
+                </div>
+                <div className="w-full bg-champagne h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="bg-sage h-full rounded-full" style={{ width: `${avgProjectProgress}%` }}></div>
+                </div>
+              </div>
+
+              <div className="studio-card p-5 cursor-pointer" onClick={() => setActiveTab('content')}>
+                <p className="text-[11px] uppercase tracking-wider text-chocolate/55 font-medium">Planned Videos</p>
+                <div className="flex items-baseline justify-between mt-2">
+                  <span className="font-serif text-3xl">{state.contents.length}</span>
+                  <span className="text-xs font-medium text-gold">{publishedCount} published</span>
+                </div>
+                <p className="text-xs text-chocolate/55 mt-3">Long-form & Shorts</p>
+              </div>
+
+              <div className="studio-card p-5 cursor-pointer" onClick={() => { setActiveTab('ai'); setAiSubTab('approvals'); }}>
+                <p className="text-[11px] uppercase tracking-wider text-chocolate/55 font-medium">Pending Approvals</p>
+                <div className="flex items-baseline justify-between mt-2">
+                  <span className="font-serif text-3xl">{pendingApprovals.length}</span>
+                  {pendingApprovals.length > 0 && <span className="w-2.5 h-2.5 rounded-full bg-gold animate-pulse"></span>}
+                </div>
+                <p className="text-xs text-gold mt-3 font-medium">Review queue →</p>
+              </div>
+
+              <div className="studio-card p-5">
+                <p className="text-[11px] uppercase tracking-wider text-chocolate/55 font-medium">Weekly Productivity</p>
+                <div className="flex items-baseline justify-between mt-2">
+                  <span className="font-serif text-3xl">{taskPct}%</span>
+                  <span className="text-xs text-chocolate/60">{completedTasks}/{state.priorities.length} done</span>
+                </div>
+                <div className="w-full bg-champagne h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="bg-chocolate h-full rounded-full" style={{ width: `${taskPct}%` }}></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="studio-card p-6 lg:col-span-2">
+                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                  <h3 className="font-serif text-xl text-chocolate">Today's Priorities</h3>
+                  <form className="flex gap-2" onSubmit={(e) => {
+                    e.preventDefault();
+                    const val = e.target.elements.newTask.value.trim();
+                    if (!val) return;
+                    setState(prev => ({
+                      ...prev,
+                      priorities: [{ id: 't' + Date.now(), text: val, done: false, due: new Date().toISOString().slice(0,10), isSample: false }, ...prev.priorities]
+                    }));
+                    e.target.reset();
+                  }}>
+                    <input name="newTask" placeholder="Add priority..." className="px-3 py-1.5 text-xs rounded-lg border border-taupe/50 bg-ivory/60 focus:outline-none focus:border-chocolate w-40" />
+                    <button type="submit" className="px-3 py-1.5 rounded-lg bg-chocolate text-warmwhite text-xs">Add</button>
+                  </form>
+                </div>
+                <div className="space-y-2.5">
+                  {state.priorities.map(t => (
+                    <div key={t.id} className="flex items-center gap-3 p-3 rounded-xl bg-ivory/60 border border-taupe/25">
+                      <button
+                        onClick={() => setState(prev => ({ ...prev, priorities: prev.priorities.map(x => x.id === t.id ? { ...x, done: !x.done } : x) }))}
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${t.done ? 'bg-sage border-sage text-warmwhite' : 'border-taupe bg-warmwhite'}`}
+                      >
+                        {t.done && <Icon name="check" className="w-3.5 h-3.5" />}
+                      </button>
+                      <span className={`text-sm flex-1 ${t.done ? 'line-through text-chocolate/45' : 'text-chocolate'}`}>{t.text}</span>
+                      {t.isSample && <SampleBadge />}
+                      <button onClick={() => setState(prev => ({ ...prev, priorities: prev.priorities.filter(x => x.id !== t.id) }))} className="text-chocolate/35 hover:text-chocolate p-1">
+                        <Icon name="x" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="studio-card p-6 space-y-4">
+                <h3 className="font-serif text-xl text-chocolate">Monthly Goals</h3>
+                <div>
+                  <div className="flex justify-between text-xs mb-1.5">
+                    <span>Videos Published</span><span className="font-semibold">{publishedCount} / {state.profile.monthlyVideoGoal}</span>
+                  </div>
+                  <div className="w-full bg-champagne h-2 rounded-full overflow-hidden">
+                    <div className="bg-gold h-full rounded-full" style={{ width: `${Math.min(100, (publishedCount / state.profile.monthlyVideoGoal) * 100)}%` }}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs mb-1.5">
+                    <span>Projects Completed</span><span className="font-semibold">{completedProjects} / {state.profile.monthlyProjectGoal}</span>
+                  </div>
+                  <div className="w-full bg-champagne h-2 rounded-full overflow-hidden">
+                    <div className="bg-sage h-full rounded-full" style={{ width: `${Math.min(100, (completedProjects / state.profile.monthlyProjectGoal) * 100)}%` }}></div>
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-taupe/25">
+                  <p className="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1.5">Upcoming Deadlines</p>
+                  {activeProjects.slice(0, 3).map(p => (
+                    <div key={p.id} className="flex justify-between text-xs py-1">
+                      <span className="truncate pr-2">{p.name}</span>
+                      <span className="text-chocolate/55 flex-shrink-0">{p.targetDate || 'TBD'}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      /* ---------------- 2. AI MANAGER ---------------- */
+      const renderAI = () => (
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-3xl text-chocolate">AI Manager</h2>
+              <p className="text-sm text-chocolate/65">Live Gemini 2.5 Flash assistant using your API key from Settings & live studio data.</p>
+            </div>
+            <div className="flex flex-wrap gap-1 bg-champagne/60 p-1 rounded-xl border border-taupe/30">
+              {[['chat', 'Live Chat'], ['approvals', `Approvals (${pendingApprovals.length})`], ['memory', 'Memory'], ['reports', 'Weekly Report']].map(([id, label]) => (
+                <button key={id} onClick={() => setAiSubTab(id)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${aiSubTab === id ? 'bg-chocolate text-warmwhite' : 'text-chocolate/75'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!apiKey && (
+            <div className="p-3.5 rounded-xl bg-gold-light border border-gold/50 text-xs text-chocolate flex items-center justify-between gap-2 flex-wrap">
+              <span className="flex items-center gap-2"><Icon name="key" className="w-4 h-4 text-gold" /> Paste your free Gemini API key in <strong>Settings & PWA</strong> to enable live AI responses.</span>
+              <button onClick={() => setActiveTab('settings')} className="px-3 py-1 rounded-lg bg-chocolate text-warmwhite font-medium">Open Settings</button>
+            </div>
+          )}
+
+          {chatError && (
+            <div className="p-3.5 rounded-xl bg-[#F3E5E3] border border-[#DFC0BC] text-xs text-[#7E433D] flex items-center justify-between gap-2">
+              <span>{chatError}</span>
+              <button onClick={() => setChatError('')}><Icon name="x" className="w-4 h-4" /></button>
+            </div>
+          )}
+
+          {aiSubTab === 'chat' && (
+            <div className="studio-card flex flex-col h-[66vh] min-h-[450px] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-taupe/30 bg-champagne/25 flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-chocolate text-gold flex items-center justify-center">
+                    <Icon name="sparkles" className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-chocolate">Amy’s Executive AI Assistant</p>
+                    <p className="text-[11px] text-chocolate/55">{apiKey ? 'API Key Ready' : 'Key Required'} • {state.memories.length} memory facts active</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button onClick={propose16WeekPlan} className="px-3 py-1.5 rounded-lg bg-gold-light border border-gold/50 text-[11px] font-semibold text-chocolate hover:bg-champagne">
+                    + Generate 16-Week Diary Plan
+                  </button>
+                  <button onClick={() => { setState(prev => ({ ...prev, chatHistory: [{ id: 'msg-' + Date.now(), role: 'ai', text: 'Fresh chat started, Amy. How can I help?' }] })); setChatError(''); }} className="text-[11px] text-chocolate/60 hover:text-chocolate px-2">
+                    New Chat
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                {state.chatHistory.map(m => (
+                  <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${m.role === 'user' ? 'bg-chocolate text-warmwhite rounded-br-sm' : 'bg-ivory border border-taupe/40 text-chocolate rounded-bl-sm'}`}>
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+                {chatLoading && <div className="text-xs text-chocolate/55 italic px-2">Thinking…</div>}
+                <div ref={chatEndRef} />
+              </div>
+              <form onSubmit={handleSendChat} className="p-3.5 border-t border-taupe/30 bg-warmwhite flex gap-2">
+                <input value={chatInput} onChange={e => setChatInput(e.target.value)} placeholder="Say hi, ask for a script, pricing check, or weekly review..." className="flex-1 px-4 py-2.5 rounded-xl bg-ivory border border-taupe/40 text-sm focus:outline-none focus:border-chocolate" />
+                <button type="submit" disabled={chatLoading} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite disabled:opacity-50"><Icon name="send" className="w-4 h-4" /></button>
+              </form>
+            </div>
+          )}
+
+          {aiSubTab === 'approvals' && (
+            <div className="space-y-4">
+              <div className="flex justify-end">
+                <button onClick={propose16WeekPlan} className="px-4 py-2 rounded-xl bg-chocolate text-warmwhite text-xs font-medium">+ Queue 16-Week Diary Plan</button>
+              </div>
+              {state.approvals.map(a => (
+                <div key={a.id} className="studio-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_COLORS[a.status]}`}>{a.status}</span>
+                      <span className="text-[11px] uppercase tracking-wider text-gold font-semibold">{a.type}</span>
+                      {a.isSample && <SampleBadge />}
+                    </div>
+                    <h4 className="font-serif text-lg text-chocolate">{a.title}</h4>
+                    <p className="text-xs text-chocolate/70 max-w-2xl">{a.rationale}</p>
+                  </div>
+                  {a.status === 'Pending' && (
+                    <div className="flex gap-2 flex-shrink-0">
+                      <button onClick={() => handleApprove(a)} className="px-4 py-2 rounded-xl bg-sage text-warmwhite text-xs font-medium">Approve</button>
+                      <button onClick={() => { setState(prev => ({ ...prev, approvals: prev.approvals.map(x => x.id === a.id ? { ...x, status: 'Rejected' } : x) })); notify('Rejected'); }} className="px-4 py-2 rounded-xl bg-ivory border border-taupe/50 text-xs font-medium">Reject</button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {aiSubTab === 'memory' && (
+            <div className="studio-card p-6 space-y-5">
+              <form className="flex flex-col sm:flex-row gap-2" onSubmit={e => {
+                e.preventDefault();
+                const text = e.target.elements.text.value.trim();
+                if (!text) return;
+                setState(prev => ({ ...prev, memories: [{ id: 'm' + Date.now(), category: e.target.elements.cat.value, text, isSample: false }, ...prev.memories] }));
+                e.target.reset();
+                notify('Memory saved');
+              }}>
+                <select name="cat" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/50 text-xs">
+                  <option>Identity</option><option>Positioning</option><option>Audience</option><option>Brand Tone</option><option>Goal</option>
+                </select>
+                <input name="text" placeholder="Add an approved fact the AI should remember..." className="flex-1 px-4 py-2 rounded-xl bg-ivory border border-taupe/50 text-sm" />
+                <button type="submit" className="px-5 py-2 rounded-xl bg-chocolate text-warmwhite text-xs font-medium">Save</button>
+              </form>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {state.memories.map(m => (
+                  <div key={m.id} className="p-4 rounded-xl bg-ivory/70 border border-taupe/35 flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gold">{m.category}</span>
+                        {m.isSample && <SampleBadge />}
+                      </div>
+                      <p className="text-sm text-chocolate">{m.text}</p>
+                    </div>
+                    <button onClick={() => setState(prev => ({ ...prev, memories: prev.memories.filter(x => x.id !== m.id) }))} className="text-chocolate/35 hover:text-chocolate p-1"><Icon name="trash" className="w-4 h-4" /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {aiSubTab === 'reports' && (
+            <div className="space-y-4">
+              <div className="studio-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-xl text-chocolate">Weekly Manager Review</h3>
+                  <p className="text-xs text-chocolate/65 mt-1">Summarises wins, overdue items, and next week’s top 3 priorities using Gemini.</p>
+                </div>
+                <button onClick={generateWeeklyReport} disabled={reportLoading} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium disabled:opacity-50">
+                  {reportLoading ? 'Generating…' : 'Generate Weekly Report'}
+                </button>
+              </div>
+              {state.weeklyReports.length === 0 ? (
+                <div className="studio-card p-8 text-center text-sm text-chocolate/55 italic">No weekly reports yet.</div>
+              ) : state.weeklyReports.map(r => (
+                <div key={r.id} className="studio-card p-6 space-y-2">
+                  <p className="text-[11px] uppercase tracking-wider text-gold font-semibold">Report • {r.date}</p>
+                  <div className="text-sm text-chocolate leading-relaxed whitespace-pre-line">{r.text}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+
+      /* ---------------- 3. CONTENT STUDIO ---------------- */
+      const renderContent = () => (
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-3xl text-chocolate">Content Studio</h2>
+              <p className="text-sm text-chocolate/65">Idea bank, pipeline, calendar, scripts, and AI drafting.</p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="inline-flex bg-champagne/60 p-1 rounded-xl border border-taupe/30">
+                {[['ideas', 'Idea Bank'], ['pipeline', 'Pipeline'], ['calendar', 'Calendar']].map(([id, label]) => (
+                  <button key={id} onClick={() => setContentSubTab(id)} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${contentSubTab === id ? 'bg-chocolate text-warmwhite' : 'text-chocolate/75'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => setContentModal({ open: true, item: null })} className="px-4 py-2 rounded-xl bg-chocolate text-warmwhite text-xs font-medium flex items-center gap-1.5">
+                <Icon name="plus" className="w-4 h-4" /> New Video
+              </button>
+            </div>
+          </div>
+
+          {contentSubTab === 'ideas' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {state.contents.map(c => (
+                <div key={c.id} className="studio-card p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap mb-2">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_COLORS[c.status]}`}>{c.status}</span>
+                      <span className="text-[11px] text-chocolate/60">{c.format} • {c.category}</span>
+                      {c.isSample && <SampleBadge />}
+                    </div>
+                    <h4 className="font-serif text-xl text-chocolate">{c.title}</h4>
+                    <p className="text-xs text-chocolate/70 mt-2 line-clamp-2">{c.description}</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-taupe/25">
+                    <button onClick={() => draftScriptWithAI(c)} className="text-[11px] font-semibold text-gold hover:text-chocolate flex items-center gap-1">
+                      <Icon name="sparkles" className="w-3.5 h-3.5" /> Draft Script with AI
+                    </button>
+                    <div className="flex gap-1">
+                      <button onClick={() => setContentModal({ open: true, item: c })} className="p-2 rounded-lg hover:bg-champagne/60"><Icon name="edit" className="w-4 h-4" /></button>
+                      <button onClick={() => { setState(prev => ({ ...prev, contents: prev.contents.filter(x => x.id !== c.id) })); notify('Deleted'); }} className="p-2 rounded-lg hover:bg-champagne/60 text-chocolate/50"><Icon name="trash" className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {contentSubTab === 'pipeline' && (
+            <div className="overflow-x-auto pb-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 min-w-[300px]">
+                {['Idea', 'Planning', 'Ready to Film', 'Filming', 'Editing', 'Ready to Publish', 'Published'].map(col => (
+                  <div key={col} className="bg-champagne/30 border border-taupe/30 rounded-2xl p-3.5 space-y-3">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-xs font-semibold">{col}</span>
+                      <span className="text-[11px] text-chocolate/55">{state.contents.filter(c => c.status === col).length}</span>
+                    </div>
+                    {state.contents.filter(c => c.status === col).map(c => (
+                      <div key={c.id} onClick={() => setContentModal({ open: true, item: c })} className="studio-card p-3.5 cursor-pointer">
+                        <p className="text-xs font-semibold leading-snug">{c.title}</p>
+                        <p className="text-[10px] text-chocolate/55 mt-1.5">{c.format} • {c.pubDate || 'TBD'}</p>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {contentSubTab === 'calendar' && (
+            <div className="studio-card p-5 overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr className="border-b border-taupe/30 text-[11px] uppercase tracking-wider text-chocolate/55">
+                    <th className="py-3 px-2">Video Title</th><th className="py-3 px-2">Format</th><th className="py-3 px-2">Film</th><th className="py-3 px-2">Publish</th><th className="py-3 px-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-taupe/20 text-sm">
+                  {state.contents.map(c => (
+                    <tr key={c.id} onClick={() => setContentModal({ open: true, item: c })} className="hover:bg-ivory cursor-pointer">
+                      <td className="py-3.5 px-2 font-medium">{c.title}</td>
+                      <td className="py-3.5 px-2 text-xs">{c.format}</td>
+                      <td className="py-3.5 px-2 text-xs">{c.filmDate || '—'}</td>
+                      <td className="py-3.5 px-2 text-xs font-medium text-gold">{c.pubDate || '—'}</td>
+                      <td className="py-3.5 px-2"><span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_COLORS[c.status]}`}>{c.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      );
+
+      /* ---------------- 4. CROCHET ACADEMY (16-ITEM DIARY CURRICULUM) ---------------- */
+      const renderAcademy = () => {
+        const categories = ['all', 'Foundations', 'Stitches', 'Wearables', 'Motifs'];
+        const filtered = academyFilter === 'all' ? state.academy : state.academy.filter(i => i.category === academyFilter);
+        const doneCount = state.academy.filter(i => i.done).length;
+        const pct = state.academy.length ? Math.round((doneCount / state.academy.length) * 100) : 0;
+
+        return (
+          <div className="space-y-5 animate-fade-in">
+            <div className="studio-card p-6 bg-gradient-to-br from-warmwhite to-champagne/35">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">2026 / 2027 Diary Curriculum</span>
+                    <SampleBadge label="Starter Content — Editable" />
+                  </div>
+                  <h2 className="font-serif text-3xl text-chocolate">Crochet Academy</h2>
+                  <p className="text-xs sm:text-sm text-chocolate/70 mt-1 max-w-2xl">
+                    Honest beginner-friendly methods and step-by-step tutorials for Nigerian & international learners — documenting your growth, never positioned as an expert.
+                  </p>
+                </div>
+                <button onClick={() => setAcademyModal({ open: true, item: null })} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium flex items-center gap-1.5 self-start sm:self-auto">
+                  <Icon name="plus" className="w-4 h-4" /> Add Lesson
+                </button>
+              </div>
+              <div className="mt-4">
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-chocolate/70">Course Progress</span>
+                  <span className="font-semibold">{doneCount}/{state.academy.length} completed ({pct}%)</span>
+                </div>
+                <div className="w-full bg-champagne h-2 rounded-full overflow-hidden">
+                  <div className="bg-sage h-full rounded-full transition-all" style={{ width: `${pct}%` }}></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {categories.map(cat => (
+                <button key={cat} onClick={() => setAcademyFilter(cat)} className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${academyFilter === cat ? 'bg-chocolate text-warmwhite border-chocolate' : 'bg-warmwhite text-chocolate/75 border-taupe/40'}`}>
+                  {cat === 'all' ? 'All 16 Weeks' : cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              {filtered.map(item => {
+                const isOpen = !!expandedAcademy[item.id];
+                return (
+                  <div key={item.id} className="studio-card overflow-hidden">
+                    <div className="p-4 sm:p-5 flex items-start gap-3">
+                      <button
+                        onClick={() => setState(prev => ({ ...prev, academy: prev.academy.map(x => x.id === item.id ? { ...x, done: !x.done } : x) }))}
+                        className={`mt-1 w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition ${item.done ? 'bg-sage border-sage text-warmwhite' : 'border-taupe bg-warmwhite'}`}
+                      >
+                        {item.done && <Icon name="check" className="w-3.5 h-3.5" />}
+                      </button>
+
+                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setExpandedAcademy(prev => ({ ...prev, [item.id]: !prev[item.id] }))}>
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-gold">Week {item.week}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-ivory border border-taupe/35 text-chocolate/75">{item.category}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-sage-light text-[#4E5B43]">{item.difficulty}</span>
+                          {item.isStarter && <SampleBadge label="Starter" />}
+                        </div>
+                        <h3 className={`font-serif text-lg sm:text-xl leading-snug ${item.done ? 'line-through text-chocolate/50' : 'text-chocolate'}`}>{item.title}</h3>
+                        <p className="text-xs text-chocolate/70 mt-1"><strong>Best beginner method:</strong> {item.bestMethod}</p>
+                      </div>
+
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <button onClick={() => setExpandedAcademy(prev => ({ ...prev, [item.id]: !prev[item.id] }))} className="p-2 rounded-lg hover:bg-champagne/60 text-chocolate/70">
+                          <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => setAcademyModal({ open: true, item })} className="p-2 rounded-lg hover:bg-champagne/60 text-chocolate/70"><Icon name="edit" className="w-4 h-4" /></button>
+                        <button onClick={() => { setState(prev => ({ ...prev, academy: prev.academy.filter(x => x.id !== item.id) })); notify('Lesson deleted'); }} className="p-2 rounded-lg hover:bg-champagne/60 text-chocolate/40"><Icon name="trash" className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-2 border-t border-taupe/25 bg-ivory/50 space-y-2.5 animate-fade-in">
+                        <p className="text-[11px] uppercase tracking-wider text-gold font-semibold">Step-by-Step Process</p>
+                        <ol className="list-decimal list-inside space-y-1.5 text-sm text-chocolate/85 leading-relaxed">
+                          {(item.steps || []).map((st, idx) => <li key={idx}>{st}</li>)}
+                        </ol>
+                        {item.link && (
+                          <a href={item.link} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-gold underline mt-2">Saved reference link →</a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      };
+
+      /* ---------------- 5. PROJECT MANAGER ---------------- */
+      const renderProjects = () => (
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-3xl text-chocolate">Project Manager</h2>
+              <p className="text-sm text-chocolate/65">Yarn, hook size, measurements, costs, archive, and progress sliders.</p>
+            </div>
+            <button onClick={() => setProjectModal({ open: true, item: null })} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium flex items-center gap-1.5 self-start">
+              <Icon name="plus" className="w-4 h-4" /> New Project
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {state.projects.map(p => (
+              <div key={p.id} className="studio-card p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_COLORS[p.status]}`}>{p.status}</span>
+                    {p.isSample && <SampleBadge />}
+                  </div>
+                  <h4 className="font-serif text-xl">{p.name}</h4>
+                  <p className="text-xs text-chocolate/60 mt-1">{p.category} • {p.hookSize} • {p.yarnColour}</p>
+                  <div className="mt-4">
+                    <div className="flex justify-between text-xs mb-1"><span>Progress</span><span className="font-semibold">{p.progress}%</span></div>
+                    <input type="range" min="0" max="100" value={p.progress} onChange={e => {
+                      const val = Number(e.target.value);
+                      setState(prev => ({ ...prev, projects: prev.projects.map(x => x.id === p.id ? { ...x, progress: val, status: val === 100 ? 'Completed' : x.status } : x) }));
+                    }} className="w-full studio-slider" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 mt-4 text-xs bg-ivory/70 rounded-xl p-3 border border-taupe/25">
+                    <div><span className="text-chocolate/50 block text-[10px] uppercase">Est. / Actual</span><span className="font-semibold">{fmtMoney(p.estimatedCost)} / {fmtMoney(p.actualCost)}</span></div>
+                    <div><span className="text-chocolate/50 block text-[10px] uppercase">Target</span><span className="font-semibold text-gold">{p.targetDate || '—'}</span></div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-3 border-t border-taupe/25">
+                  <button onClick={() => setProjectModal({ open: true, item: p })} className="text-xs font-medium hover:text-gold flex items-center gap-1"><Icon name="edit" className="w-3.5 h-3.5" /> Edit</button>
+                  <div className="flex gap-2">
+                    <button onClick={() => setState(prev => ({ ...prev, projects: prev.projects.map(x => x.id === p.id ? { ...x, status: 'Archived' } : x) }))} className="text-[11px] text-chocolate/55 hover:text-chocolate">Archive</button>
+                    <button onClick={() => { setState(prev => ({ ...prev, projects: prev.projects.filter(x => x.id !== p.id) })); notify('Deleted'); }} className="text-chocolate/40 hover:text-chocolate"><Icon name="trash" className="w-4 h-4" /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+      /* ---------------- 6. PRODUCTION STUDIO ---------------- */
+      const DEFAULT_PROD = {
+        filming: [{ id: 'f1', text: 'Clean neutral linen desk setup', done: false }, { id: 'f2', text: 'Clear storage & set 1080p/4K', done: false }],
+        lighting: [{ id: 'l1', text: 'Soft morning window light (no glare)', done: false }, { id: 'l2', text: 'Lock exposure & white balance', done: false }],
+        shots: [{ id: 's1', text: 'Overhead close-up of hands & stitches', done: false }, { id: 's2', text: 'Final wearable try-on reveal', done: false }],
+        editing: [{ id: 'e1', text: 'Trim pauses & stitch counts', done: false }, { id: 'e2', text: 'Add serif lower-thirds', done: false }],
+        publishing: [{ id: 'p1', text: 'Thumbnail ready', done: false }, { id: 'p2', text: 'Title, description & hashtags checked', done: false }]
+      };
+
+      const renderProduction = () => {
+        const selected = state.contents.find(c => c.id === selectedProdId) || state.contents[0];
+        const sheet = (selected && prodSheets[selected.id]) || DEFAULT_PROD;
+        const toggleCheck = (group, id) => {
+          if (!selected) return;
+          setProdSheets(prev => ({
+            ...prev,
+            [selected.id]: { ...sheet, [group]: sheet[group].map(i => i.id === id ? { ...i, done: !i.done } : i) }
+          }));
+        };
+        return (
+          <div className="space-y-5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-3xl text-chocolate">Production Studio</h2>
+                <p className="text-sm text-chocolate/65">Saved per-video filming, lighting, shot list, editing & upload checklists.</p>
+              </div>
+              <select value={selected?.id || ''} onChange={e => setSelectedProdId(e.target.value)} className="px-4 py-2.5 rounded-xl bg-warmwhite border border-taupe/50 text-xs font-medium max-w-xs">
+                {state.contents.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+            {selected && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div className="studio-card p-6 lg:col-span-2 space-y-4">
+                  <h3 className="font-serif text-xl">Voice-Over Script & Outline</h3>
+                  <textarea rows="8" value={selected.script || ''} onChange={e => setState(prev => ({ ...prev, contents: prev.contents.map(c => c.id === selected.id ? { ...c, script: e.target.value } : c) }))} className="w-full p-4 rounded-xl bg-ivory/70 border border-taupe/40 text-sm" />
+                </div>
+                <div className="space-y-4">
+                  {[['filming', 'Filming'], ['lighting', 'Camera & Lighting'], ['shots', 'Shot List'], ['editing', 'Editing'], ['publishing', 'Thumbnail & Upload']].map(([k, title]) => (
+                    <div key={k} className="studio-card p-4">
+                      <h4 className="font-serif text-base mb-2">{title}</h4>
+                      {sheet[k].map(item => (
+                        <div key={item.id} onClick={() => toggleCheck(k, item.id)} className="flex items-start gap-2 py-1 cursor-pointer">
+                          <div className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${item.done ? 'bg-sage border-sage text-warmwhite' : 'border-taupe bg-warmwhite'}`}>{item.done && <Icon name="check" className="w-3 h-3" />}</div>
+                          <span className={`text-xs ${item.done ? 'line-through text-chocolate/45' : ''}`}>{item.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      /* ---------------- 7. BUSINESS CENTRE ---------------- */
+      const renderBusiness = () => {
+        const labourCost = Number(calc.hours) * Number(calc.hourlyRate);
+        const totalCost = Number(calc.materials) + labourCost + Number(calc.packaging) + Number(calc.overhead);
+        const marginFraction = Math.min(0.99, Math.max(0, Number(calc.margin) / 100));
+        const sellingPrice = totalCost / (1 - marginFraction);
+        const profit = sellingPrice - totalCost;
+        const effectiveMargin = sellingPrice > 0 ? (profit / sellingPrice) * 100 : 0;
+
+        return (
+          <div className="space-y-5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-3xl text-chocolate">Business Centre</h2>
+                <p className="text-sm text-chocolate/65">Pricing calculator, inventory, suppliers, customers, orders & sales overview.</p>
+              </div>
+              <div className="flex flex-wrap gap-1 bg-champagne/60 p-1 rounded-xl border border-taupe/30">
+                {[['pricing', 'Pricing Calc'], ['inventory', 'Inventory'], ['orders', 'Orders & CRM'], ['ledger', 'Sales/Expenses']].map(([id, label]) => (
+                  <button key={id} onClick={() => setBusinessSubTab(id)} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${businessSubTab === id ? 'bg-chocolate text-warmwhite' : 'text-chocolate/75'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {businessSubTab === 'pricing' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="studio-card p-6 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="font-serif text-xl">Cost Inputs (Base ₦)</h3>
+                    <button onClick={() => setState(prev => ({ ...prev, profile: { ...prev.profile, currency: prev.profile.currency === '₦' ? '$' : '₦' } }))} className="px-3 py-1 rounded-lg bg-champagne text-xs font-semibold">Display: {state.profile.currency}</button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[['materials', 'Materials (₦)'], ['hours', 'Labour Hours'], ['hourlyRate', 'Hourly Rate (₦)'], ['packaging', 'Packaging (₦)'], ['overhead', 'Overheads (₦)'], ['margin', 'Profit Margin (%)']].map(([k, lbl]) => (
+                      <div key={k}>
+                        <label className="text-[11px] text-chocolate/65 block mb-1">{lbl}</label>
+                        <input type="number" value={calc[k]} onChange={e => setCalc(prev => ({ ...prev, [k]: Number(e.target.value) }))} className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="studio-card p-6 bg-chocolate text-warmwhite flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.2em] text-gold font-semibold">Recommended Selling Price</p>
+                    <p className="font-serif text-4xl sm:text-5xl mt-3">{fmtMoney(sellingPrice)}</p>
+                    <p className="text-xs text-warmwhite/70 mt-2">Effective margin: {effectiveMargin.toFixed(1)}%</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-8 pt-4 border-t border-warmwhite/15">
+                    <div><span className="text-[11px] text-warmwhite/60 block">Total Cost</span><span className="text-lg font-semibold">{fmtMoney(totalCost)}</span></div>
+                    <div><span className="text-[11px] text-gold block">Net Profit</span><span className="text-lg font-semibold text-gold">{fmtMoney(profit)}</span></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {businessSubTab === 'inventory' && (
+              <div className="studio-card p-6 space-y-4 overflow-x-auto">
+                <form className="flex flex-wrap gap-2" onSubmit={e => {
+                  e.preventDefault();
+                  const f = e.target.elements;
+                  if (!f.name.value.trim()) return;
+                  setState(prev => ({ ...prev, inventory: [{ id: 'i' + Date.now(), name: f.name.value, colour: f.colour.value, qty: Number(f.qty.value), unitCost: Number(f.cost.value), minStock: 2, supplier: f.sup.value, isSample: false }, ...prev.inventory] }));
+                  e.target.reset(); notify('Added to inventory');
+                }}>
+                  <input name="name" placeholder="Yarn / Material" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs flex-1 min-w-[120px]" />
+                  <input name="colour" placeholder="Colour" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs w-24" />
+                  <input name="qty" type="number" placeholder="Qty" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs w-16" />
+                  <input name="cost" type="number" placeholder="₦/unit" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs w-20" />
+                  <input name="sup" placeholder="Supplier" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs w-28" />
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-chocolate text-warmwhite text-xs font-medium">Add</button>
+                </form>
+                <table className="w-full text-left text-sm min-w-[500px]">
+                  <thead><tr className="border-b border-taupe/30 text-[11px] uppercase text-chocolate/55"><th className="py-2">Material</th><th>Colour</th><th>Qty</th><th>Unit Cost</th><th>Supplier</th><th></th></tr></thead>
+                  <tbody className="divide-y divide-taupe/20">
+                    {state.inventory.map(item => (
+                      <tr key={item.id}>
+                        <td className="py-2.5 font-medium">{item.name}</td><td className="text-xs">{item.colour}</td><td className="text-xs font-semibold">{item.qty}</td>
+                        <td className="text-xs">{fmtMoney(item.unitCost)}</td><td className="text-xs text-chocolate/65">{item.supplier || '—'}</td>
+                        <td className="text-right"><button onClick={() => setState(prev => ({ ...prev, inventory: prev.inventory.filter(x => x.id !== item.id) }))}><Icon name="trash" className="w-4 h-4 text-chocolate/35" /></button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {businessSubTab === 'orders' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="studio-card p-5 space-y-3">
+                  <h3 className="font-serif text-xl">Orders</h3>
+                  {state.orders.map(o => (
+                    <div key={o.id} className="p-3 rounded-xl bg-ivory/70 border border-taupe/30 flex justify-between">
+                      <div><p className="text-sm font-semibold">{o.item}</p><p className="text-xs text-chocolate/60">{o.customer} • {o.date}</p></div>
+                      <div className="text-right"><p className="text-sm font-semibold">{fmtMoney(o.amount)}</p><span className={`px-2 py-0.5 rounded-full text-[10px] border ${STATUS_COLORS[o.status]}`}>{o.status}</span></div>
+                    </div>
+                  ))}
+                </div>
+                <div className="studio-card p-5 space-y-3">
+                  <h3 className="font-serif text-xl">Suppliers & Customers</h3>
+                  {state.suppliers.map(s => <div key={s.id} className="p-3 rounded-xl bg-ivory/70 border border-taupe/30 text-xs"><strong>Supplier:</strong> {s.name} — {s.supplies}</div>)}
+                  {state.customers.map(c => <div key={c.id} className="p-3 rounded-xl bg-ivory/70 border border-taupe/30 text-xs"><strong>Customer:</strong> {c.name} — {c.contact}</div>)}
+                </div>
+              </div>
+            )}
+
+            {businessSubTab === 'ledger' && (
+              <div className="studio-card p-6 space-y-4">
+                <h3 className="font-serif text-xl">Sales & Expenses Overview</h3>
+                <div className="space-y-2">
+                  {state.transactions.map(tx => (
+                    <div key={tx.id} className="p-3 rounded-xl bg-ivory/70 border border-taupe/30 flex justify-between text-xs">
+                      <span><strong>{tx.type.toUpperCase()}</strong> • {tx.desc} ({tx.date})</span>
+                      <span className={`font-semibold ${tx.type === 'sale' ? 'text-sage' : 'text-[#7E433D]'}`}>{tx.type === 'sale' ? '+' : '-'}{fmtMoney(tx.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      /* ---------------- 8. ANALYTICS ---------------- */
+      const renderAnalytics = () => {
+        const a = state.analytics;
+        const maxViews = Math.max(...a.monthlyHistory.map(m => m.views), 1);
+        return (
+          <div className="space-y-5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-serif text-3xl text-chocolate">Analytics</h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-champagne text-chocolate border border-taupe/40">Manually Entered</span>
+                </div>
+                <p className="text-xs text-chocolate/65 mt-1">Last updated: {a.lastUpdated} • Ready for future YouTube Data API v3 connection.</p>
+              </div>
+              <button onClick={() => setAnalyticsModal(true)} className="px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium self-start">Log Metrics</button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[['Subscribers', a.subscribers], ['Total Views', a.views.toLocaleString()], ['Watch Time', `${a.watchHours} hrs`], ['Engagement', `${a.engagement}%`]].map(([lbl, val]) => (
+                <div key={lbl} className="studio-card p-5"><p className="text-[11px] uppercase text-chocolate/55">{lbl}</p><p className="font-serif text-3xl mt-2">{val}</p></div>
+              ))}
+            </div>
+            <div className="studio-card p-6">
+              <h3 className="font-serif text-xl mb-5">Monthly Views Growth</h3>
+              <div className="flex items-end justify-around h-48 gap-4 border-b border-taupe/30">
+                {a.monthlyHistory.map(m => (
+                  <div key={m.month} className="flex flex-col items-center flex-1 h-full justify-end">
+                    <span className="text-xs font-semibold mb-1.5">{m.views}</span>
+                    <div className="w-full max-w-[56px] rounded-t-xl bg-gradient-to-t from-chocolate to-gold" style={{ height: `${Math.max(12, (m.views / maxViews) * 100)}%` }}></div>
+                    <span className="text-xs text-chocolate/65 mt-2">{m.month}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      /* ---------------- 9. BRAND LIBRARY ---------------- */
+      const renderBrand = () => {
+        const swatches = [
+          { name: 'Warm Ivory', hex: '#F7F3ED' }, { name: 'Champagne Beige', hex: '#E9DFD1' },
+          { name: 'Soft Taupe', hex: '#B8A99A' }, { name: 'Deep Chocolate', hex: '#493426' },
+          { name: 'Muted Sage', hex: '#89927E' }, { name: 'Antique Gold', hex: '#B69A6A' }
+        ];
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <div>
+              <h2 className="font-serif text-3xl text-chocolate">Brand Library</h2>
+              <p className="text-sm text-chocolate/65">Click any colour swatch to copy its hex code.</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              {swatches.map(s => (
+                <button key={s.hex} onClick={() => { navigator.clipboard?.writeText(s.hex); notify(`Copied ${s.hex}`); }} className="studio-card p-3 text-left">
+                  <div className="h-16 rounded-xl border border-taupe/30 mb-2" style={{ backgroundColor: s.hex }}></div>
+                  <p className="text-xs font-semibold">{s.name}</p>
+                  <p className="text-[11px] text-chocolate/55 flex items-center gap-1">{s.hex} <Icon name="copy" className="w-3 h-3" /></p>
+                </button>
+              ))}
+            </div>
+            <div className="studio-card p-6 space-y-3">
+              <h3 className="font-serif text-xl">Folders: Templates, Guidelines & References</h3>
+              {state.brandAssets.map(b => (
+                <div key={b.id} className="p-3.5 rounded-xl bg-ivory/70 border border-taupe/30">
+                  <span className="text-[10px] uppercase tracking-wider text-gold font-semibold">{b.folder}</span>
+                  <p className="text-sm font-semibold mt-0.5">{b.title}</p>
+                  <p className="text-xs text-chocolate/70 mt-1">{b.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      /* ---------------- 10. SETTINGS & PWA ---------------- */
+      const renderSettings = () => (
+        <div className="space-y-6 animate-fade-in">
+          <div>
+            <h2 className="font-serif text-3xl text-chocolate">Settings & PWA</h2>
+            <p className="text-sm text-chocolate/65">Add your Gemini API key, export backups, and install on Android.</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="studio-card p-6 space-y-4">
+              <h3 className="font-serif text-xl">Gemini AI Key (Local Browser Only)</h3>
+              <p className="text-xs text-chocolate/70">Paste a free API key from Google AI Studio so the AI Manager chat works live inside this single-file app. Stored only in your browser’s <code>localStorage</code>.</p>
+              <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="AIza..." className="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <div><label className="text-xs text-chocolate/65 block mb-1">Name</label><input value={state.profile.name} onChange={e => setState(prev => ({ ...prev, profile: { ...prev.profile, name: e.target.value } }))} className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" /></div>
+                <div><label className="text-xs text-chocolate/65 block mb-1">Channel</label><input value={state.profile.channelName} onChange={e => setState(prev => ({ ...prev, profile: { ...prev.profile, channelName: e.target.value } }))} className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" /></div>
+              </div>
+            </div>
+            <div className="studio-card p-6 space-y-4">
+              <div className="flex items-center gap-2"><Icon name="smartphone" className="w-5 h-5 text-gold" /><h3 className="font-serif text-xl">Install on Android Home Screen</h3></div>
+              <ol className="text-xs text-chocolate/75 space-y-2 list-decimal list-inside">
+                <li>Upload <code>index.html</code> to a free host like <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong>, or <strong>Vercel</strong>.</li>
+                <li>Open the live <code>https://</code> link in <strong>Google Chrome</strong> on Android.</li>
+                <li>Tap <strong>⋮ → Add to Home screen / Install app</strong>.</li>
+              </ol>
+              <div className="pt-3 border-t border-taupe/25 flex flex-wrap gap-2">
+                <button onClick={exportBackup} className="px-4 py-2 rounded-xl bg-chocolate text-warmwhite text-xs font-medium flex items-center gap-1.5"><Icon name="download" className="w-4 h-4" /> Export Backup</button>
+                <label className="px-4 py-2 rounded-xl bg-champagne text-xs font-medium flex items-center gap-1.5 cursor-pointer"><Icon name="upload" className="w-4 h-4" /> Import<input type="file" accept=".json" onChange={importBackup} className="hidden" /></label>
+                <button onClick={() => { setState(INITIAL_STATE); notify('Sample data reset'); }} className="px-4 py-2 rounded-xl bg-ivory border border-taupe/50 text-xs font-medium">Reset Sample Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      return (
+        <div className="min-h-screen flex bg-ivory text-chocolate">
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:flex flex-col w-64 bg-warmwhite border-r border-taupe/35 p-5 fixed inset-y-0 left-0 z-30">
+            <div className="mb-8 px-2">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-gold font-semibold">Private Studio</p>
+              <h1 className="font-serif text-2xl leading-tight mt-0.5">The Crochet<br/>Manager</h1>
+            </div>
+            <nav className="flex-1 space-y-1 overflow-y-auto">
+              {NAV_ITEMS.map(item => (
+                <button key={item.id} onClick={() => setActiveTab(item.id)} className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition ${activeTab === item.id ? 'bg-chocolate text-warmwhite font-medium' : 'text-chocolate/75 hover:bg-champagne/50'}`}>
+                  <span className="flex items-center gap-3"><Icon name={item.icon} className="w-4 h-4" />{item.label}</span>
+                  {item.id === 'ai' && pendingApprovals.length > 0 && <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'ai' ? 'bg-gold text-chocolate' : 'bg-gold/20'}`}>{pendingApprovals.length}</span>}
+                </button>
+              ))}
+            </nav>
+            <div className="pt-4 mt-4 border-t border-taupe/30 flex items-center gap-2.5 px-2">
+              <div className="w-8 h-8 rounded-full bg-champagne flex items-center justify-center font-serif font-semibold">A</div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold truncate">{state.profile.channelName}</p>
+                <p className="text-[10px] text-sage flex items-center gap-1"><Icon name="lock" className="w-3 h-3" /> Local Vault</p>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Area */}
+          <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
+            <header className="sticky top-0 z-20 bg-ivory/90 backdrop-blur-md border-b border-taupe/25 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 -ml-2 rounded-xl hover:bg-champagne/60"><Icon name="menu" className="w-5 h-5" /></button>
+                <span className="font-serif text-lg lg:hidden">The Crochet Manager</span>
+                <span className="hidden lg:inline text-xs text-chocolate/55">{formattedDate}</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {pendingApprovals.length > 0 && (
+                  <button onClick={() => { setActiveTab('ai'); setAiSubTab('approvals'); }} className="px-3 py-1.5 rounded-full bg-gold-light border border-gold/40 text-[11px] font-semibold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-gold"></span>{pendingApprovals.length} Approval{pendingApprovals.length > 1 ? 's' : ''}
+                  </button>
+                )}
+                <button onClick={() => setProjectModal({ open: true, item: null })} className="p-2 rounded-xl bg-chocolate text-warmwhite"><Icon name="plus" className="w-4 h-4" /></button>
+              </div>
+            </header>
+
+            <main className="flex-1 p-4 sm:p-8 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
+              {activeTab === 'dashboard' && renderDashboard()}
+              {activeTab === 'ai' && renderAI()}
+              {activeTab === 'content' && renderContent()}
+              {activeTab === 'academy' && renderAcademy()}
+              {activeTab === 'projects' && renderProjects()}
+              {activeTab === 'production' && renderProduction()}
+              {activeTab === 'business' && renderBusiness()}
+              {activeTab === 'analytics' && renderAnalytics()}
+              {activeTab === 'brand' && renderBrand()}
+              {activeTab === 'settings' && renderSettings()}
+            </main>
+          </div>
+
+          {/* Mobile Bottom Nav */}
+          <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-warmwhite/95 backdrop-blur-md border-t border-taupe/35 z-30 flex justify-around items-center px-2 py-2">
+            {[{ id: 'dashboard', label: 'Home', icon: 'dashboard' }, { id: 'ai', label: 'AI', icon: 'sparkles' }, { id: 'academy', label: 'Academy', icon: 'book' }, { id: 'projects', label: 'Projects', icon: 'folder' }].map(item => (
+              <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl ${activeTab === item.id ? 'text-chocolate font-semibold' : 'text-chocolate/50'}`}>
+                <Icon name={item.icon} className="w-5 h-5" /><span className="text-[10px]">{item.label}</span>
+              </button>
+            ))}
+            <button onClick={() => setMobileMenuOpen(true)} className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-chocolate/50"><Icon name="menu" className="w-5 h-5" /><span className="text-[10px]">More</span></button>
+          </nav>
+
+          {/* Modals */}
+          <Modal open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} title="Studio Menu">
+            <div className="grid grid-cols-2 gap-2.5">
+              {NAV_ITEMS.map(item => (
+                <button key={item.id} onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }} className={`p-3.5 rounded-xl border text-left flex items-center gap-2.5 text-xs font-medium ${activeTab === item.id ? 'bg-chocolate text-warmwhite border-chocolate' : 'bg-ivory border-taupe/35'}`}>
+                  <Icon name={item.icon} className="w-4 h-4" />{item.label}
+                </button>
+              ))}
+            </div>
+          </Modal>
+
+          <Modal open={academyModal.open} onClose={() => setAcademyModal({ open: false, item: null })} title={academyModal.item ? 'Edit Lesson' : 'Add Lesson'}>
+            <form className="space-y-3" onSubmit={e => {
+              e.preventDefault();
+              const f = e.target.elements;
+              const obj = {
+                id: academyModal.item?.id || 'cur' + Date.now(),
+                week: Number(f.week.value) || state.academy.length + 1,
+                title: f.title.value.trim(), category: f.category.value, difficulty: f.difficulty.value,
+                bestMethod: f.bestMethod.value.trim(),
+                steps: f.steps.value.split('\n').map(s => s.trim()).filter(Boolean),
+                link: f.link.value.trim(),
+                done: academyModal.item?.done || false,
+                isStarter: false
+              };
+              if (!obj.title) return;
+              setState(prev => ({
+                ...prev,
+                academy: academyModal.item ? prev.academy.map(x => x.id === obj.id ? obj : x) : [...prev.academy, obj]
+              }));
+              setAcademyModal({ open: false, item: null });
+              notify('Lesson saved');
+            }}>
+              <div className="grid grid-cols-3 gap-2">
+                <input name="week" type="number" defaultValue={academyModal.item?.week || state.academy.length + 1} placeholder="Week" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+                <select name="category" defaultValue={academyModal.item?.category || 'Wearables'} className="px-2 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs">
+                  <option>Foundations</option><option>Stitches</option><option>Wearables</option><option>Motifs</option>
+                </select>
+                <select name="difficulty" defaultValue={academyModal.item?.difficulty || 'Beginner'} className="px-2 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs">
+                  <option>Beginner</option><option>Beginner-Intermediate</option><option>Intermediate</option>
+                </select>
+              </div>
+              <input name="title" defaultValue={academyModal.item?.title || ''} required placeholder="Lesson Title" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <textarea name="bestMethod" rows="2" defaultValue={academyModal.item?.bestMethod || ''} placeholder="Best beginner method..." className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <textarea name="steps" rows="4" defaultValue={(academyModal.item?.steps || []).join('\n')} placeholder="One step per line..." className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <input name="link" defaultValue={academyModal.item?.link || ''} placeholder="Reference URL (optional)" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-chocolate text-warmwhite text-sm font-medium">Save Lesson</button>
+            </form>
+          </Modal>
+
+          <Modal open={projectModal.open} onClose={() => setProjectModal({ open: false, item: null })} title={projectModal.item ? 'Edit Project' : 'New Project'}>
+            <form className="space-y-3" onSubmit={e => {
+              e.preventDefault();
+              const f = e.target.elements;
+              const obj = {
+                id: projectModal.item?.id || 'p' + Date.now(),
+                name: f.name.value.trim(), category: f.category.value, status: f.status.value,
+                yarnColour: f.yarnColour.value, hookSize: f.hookSize.value,
+                estimatedCost: Number(f.estimatedCost.value) || 0, actualCost: Number(f.actualCost.value) || 0,
+                targetDate: f.targetDate.value, progress: Number(f.progress.value) || 0, notes: f.notes.value, isSample: false
+              };
+              if (!obj.name) return;
+              setState(prev => ({ ...prev, projects: projectModal.item ? prev.projects.map(x => x.id === obj.id ? obj : x) : [obj, ...prev.projects] }));
+              setProjectModal({ open: false, item: null });
+              notify('Project saved');
+            }}>
+              <input name="name" defaultValue={projectModal.item?.name || ''} required placeholder="Project Name" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <div className="grid grid-cols-2 gap-2">
+                <select name="category" defaultValue={projectModal.item?.category || 'Wearable Fashion'} className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs"><option>Wearable Fashion</option><option>Accessory</option><option>Home Decor</option></select>
+                <select name="status" defaultValue={projectModal.item?.status || 'Planning'} className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs"><option>Planning</option><option>In Progress</option><option>Finishing</option><option>Completed</option><option>Archived</option></select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="yarnColour" defaultValue={projectModal.item?.yarnColour || ''} placeholder="Yarn Colour" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+                <input name="hookSize" defaultValue={projectModal.item?.hookSize || '4.5mm'} placeholder="Hook Size" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="estimatedCost" type="number" defaultValue={projectModal.item?.estimatedCost || 0} placeholder="Est. ₦" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+                <input name="actualCost" type="number" defaultValue={projectModal.item?.actualCost || 0} placeholder="Actual ₦" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="targetDate" type="date" defaultValue={projectModal.item?.targetDate || ''} className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+                <input name="progress" type="number" min="0" max="100" defaultValue={projectModal.item?.progress || 0} placeholder="Progress %" className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              </div>
+              <textarea name="notes" rows="2" defaultValue={projectModal.item?.notes || ''} placeholder="Notes..." className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-chocolate text-warmwhite text-sm font-medium">Save Project</button>
+            </form>
+          </Modal>
+
+          <Modal open={contentModal.open} onClose={() => setContentModal({ open: false, item: null })} title={contentModal.item ? 'Edit Video Plan' : 'New Video'}>
+            <form className="space-y-3" onSubmit={e => {
+              e.preventDefault();
+              const f = e.target.elements;
+              const obj = {
+                id: contentModal.item?.id || 'c' + Date.now(),
+                title: f.title.value.trim(), category: f.category.value, format: f.format.value, status: f.status.value,
+                filmDate: f.filmDate.value, pubDate: f.pubDate.value, description: f.description.value,
+                script: contentModal.item?.script || '', notes: f.notes.value, isSample: false
+              };
+              if (!obj.title) return;
+              setState(prev => ({ ...prev, contents: contentModal.item ? prev.contents.map(x => x.id === obj.id ? obj : x) : [obj, ...prev.contents] }));
+              setContentModal({ open: false, item: null });
+              notify('Video saved');
+            }}>
+              <input name="title" defaultValue={contentModal.item?.title || ''} required placeholder="Title" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <div className="grid grid-cols-3 gap-2">
+                <select name="category" defaultValue={contentModal.item?.category || 'Tutorial'} className="px-2 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs"><option>Tutorial</option><option>Fashion/Wearable</option><option>Learning Journey</option><option>Behind-the-Scenes</option><option>Business</option></select>
+                <select name="format" defaultValue={contentModal.item?.format || 'Long-form'} className="px-2 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs"><option>Long-form</option><option>Short</option></select>
+                <select name="status" defaultValue={contentModal.item?.status || 'Idea'} className="px-2 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs"><option>Idea</option><option>Planning</option><option>Ready to Film</option><option>Filming</option><option>Editing</option><option>Ready to Publish</option><option>Published</option></select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="filmDate" type="date" defaultValue={contentModal.item?.filmDate || ''} className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+                <input name="pubDate" type="date" defaultValue={contentModal.item?.pubDate || ''} className="px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              </div>
+              <textarea name="description" rows="2" defaultValue={contentModal.item?.description || ''} placeholder="Description..." className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <input name="notes" defaultValue={contentModal.item?.notes || ''} placeholder="Notes..." className="w-full px-3 py-2 rounded-xl bg-ivory border border-taupe/40 text-xs" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-chocolate text-warmwhite text-sm font-medium">Save Video</button>
+            </form>
+          </Modal>
+
+          <Modal open={analyticsModal} onClose={() => setAnalyticsModal(false)} title="Log YouTube Studio Metrics">
+            <form className="space-y-3" onSubmit={e => {
+              e.preventDefault();
+              const f = e.target.elements;
+              setState(prev => ({
+                ...prev,
+                analytics: {
+                  ...prev.analytics,
+                  subscribers: Number(f.subscribers.value),
+                  views: Number(f.views.value),
+                  watchHours: Number(f.watchHours.value),
+                  engagement: Number(f.engagement.value),
+                  lastUpdated: new Date().toISOString().slice(0,10),
+                  isSample: false
+                }
+              }));
+              setAnalyticsModal(false);
+              notify('Metrics updated');
+            }}>
+              <input name="subscribers" type="number" defaultValue={state.analytics.subscribers} placeholder="Subscribers" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <input name="views" type="number" defaultValue={state.analytics.views} placeholder="Total Views" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <input name="watchHours" type="number" step="0.1" defaultValue={state.analytics.watchHours} placeholder="Watch Time (hrs)" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <input name="engagement" type="number" step="0.1" defaultValue={state.analytics.engagement} placeholder="Engagement %" className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-taupe/40 text-sm" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-chocolate text-warmwhite text-sm font-medium">Save Metrics</button>
+            </form>
+          </Modal>
+
+          {toast && (
+            <div className="fixed bottom-20 lg:bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-chocolate text-warmwhite text-xs font-medium shadow-studio-lg animate-fade-in">
+              {toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```
